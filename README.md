@@ -85,6 +85,19 @@ This writes:
 paper.ko.md
 ```
 
+Extract cleaned Markdown without translating:
+
+```bash
+pdf2md "paper.pdf"
+```
+
+References are removed by default. Keep them when needed:
+
+```bash
+pdf2md "paper.pdf" --with-references
+pdf2ko "paper.pdf" --with-references
+```
+
 Choose the output path:
 
 ```bash
@@ -101,6 +114,12 @@ Translate only the first few chunks for a quick test:
 
 ```bash
 pdf2ko "paper.pdf" -o "paper.test.md" --max-chunks 3
+```
+
+Use slower layout-aware Markdown extraction when structure matters more than speed:
+
+```bash
+pdf2ko "paper.pdf" --pdf-extractor layout
 ```
 
 Write only Korean, without interleaving English:
@@ -121,6 +140,23 @@ Use another LM Studio model:
 
 ```bash
 pdf2ko "paper.pdf" --model "google/gemma-4-e2b"
+```
+
+Translate chunks in parallel with multiple loaded local models:
+
+```bash
+pdf2ko "paper.pdf" \
+  --models "google/gemma-4-e4b,google/gemma-4-e2b,mlx-community/gemma-4-e4b-it"
+```
+
+With three models, chunks are processed as `1,2,3`, then `4,5,6`, while the output keeps the original chunk order.
+
+If LM Studio has the same base model loaded as `MODEL`, `MODEL:2`, `MODEL:3`, and `MODEL:4`, use the short multi-model flags:
+
+```bash
+pdf2ko "paper.pdf" -mm    # MODEL, MODEL:2
+pdf2ko "paper.pdf" -mmm   # MODEL, MODEL:2, MODEL:3
+pdf2ko "paper.pdf" -mmmm  # MODEL, MODEL:2, MODEL:3, MODEL:4
 ```
 
 Use another server address:
@@ -181,7 +217,8 @@ If the run is interrupted, this partial file may contain the translated chunks c
 
 ## Notes
 
-- PDF extraction is handled by `pymupdf4llm`.
+- PDF extraction defaults to fast block-based PyMuPDF text extraction.
+- Slower layout-aware PDF extraction is available with `--pdf-extractor layout`.
 - Translation is handled by your local LM Studio server.
 - The tool sends one chunk at a time to the local model.
 - The default output keeps English and Korean paragraphs interleaved for comparison.

@@ -15,6 +15,7 @@ dependencies = [
 
 [project.scripts]
 pdf2ko = "pdf2ko.cli:main"
+pdf2md = "pdf2ko.cli:extract_main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
